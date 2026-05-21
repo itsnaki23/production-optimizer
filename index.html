@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Operations Research: Production Optimizer</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body, div, header, section, table, th, td, input, label, button {
+            transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease, transform 0.2s ease, box-shadow 0.2s ease;
+        }
+    </style>
+</head>
+<body id="bodyContext" class="bg-blue-50/50 font-sans text-slate-800 transition-colors duration-300">
+
+    <div class="max-w-6xl mx-auto p-6">
+        <header class="mb-8 bg-blue-600 text-white p-6 rounded-xl shadow-lg relative overflow-hidden">
+            <div class="flex flex-col md:flex-row justify-between items-center gap-4 relative z-10">
+                <div class="text-center md:text-left">
+                    <h1 class="text-2xl md:text-3xl font-bold uppercase tracking-wide">Operations Research Decision Support System</h1>
+                    <p class="text-blue-100 mt-1 text-sm md:text-base">Linear Programming & Matrix Representation Optimizer</p>
+                </div>
+                <button onclick="toggleDarkMode()" id="themeBtn" class="flex items-center gap-2 bg-blue-700/60 hover:bg-blue-800 hover:scale-105 active:scale-95 text-white px-5 py-2.5 rounded-full border border-blue-400/30 transition-all duration-200 cursor-pointer shadow-md font-medium text-sm">
+                    <span id="themeIcon">🌙</span> <span id="themeText">Dark Mode</span>
+                </button>
+            </div>
+        </header>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            
+            <div id="panelLeft" class="lg:col-span-1 bg-white p-6 rounded-xl shadow-md space-y-6 border border-blue-100/50">
+                <div>
+                    <h2 id="title1" class="text-xl font-bold text-blue-900 border-b border-blue-100 pb-2 mb-4">1. Problem Formulation</h2>
+                    <p id="desc1" class="text-sm text-slate-600 mb-4">
+                        <strong>Scenario:</strong> Maximize the profit of manufacturing Product X and Product Y based on limited resources (Raw Materials and Labor Hours).
+                    </p>
+                    
+                    <h3 id="objLabel" class="font-bold text-xs text-blue-600 uppercase tracking-wider mb-2">Objective Function (Profit)</h3>
+                    <div class="grid grid-cols-2 gap-3 mb-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-500 mb-1">Profit X (₱)</label>
+                            <input type="number" id="profitX" value="40" class="w-full border border-blue-200 bg-blue-50/30 p-2.5 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 hover:border-blue-400 text-slate-900 font-bold">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-500 mb-1">Profit Y (₱)</label>
+                            <input type="number" id="profitY" value="30" class="w-full border border-blue-200 bg-blue-50/30 p-2.5 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 hover:border-blue-400 text-slate-900 font-bold">
+                        </div>
+                    </div>
+
+                    <h3 id="constLabel" class="font-bold text-xs text-blue-600 uppercase tracking-wider mb-2">Constraints (Resource Limits)</h3>
+                    
+                    <div id="cBox1" class="mb-3 p-3 bg-blue-50/40 rounded-lg border border-blue-100">
+                        <span id="cLabel1" class="text-xs font-bold text-blue-950 block mb-2">Constraint 1: Raw Materials</span>
+                        <div class="grid grid-cols-3 gap-2 text-xs">
+                            <div><label class="text-current opacity-75 font-medium block mb-1">Req. per X</label><input type="number" id="c1X" value="2" class="w-full border border-blue-200 bg-white p-1.5 rounded focus:ring-1 focus:ring-blue-500 hover:border-blue-400 text-slate-900 font-bold"></div>
+                            <div><label class="text-current opacity-75 font-medium block mb-1">Req. per Y</label><input type="number" id="c1Y" value="1" class="w-full border border-blue-200 bg-white p-1.5 rounded focus:ring-1 focus:ring-blue-500 hover:border-blue-400 text-slate-900 font-bold"></div>
+                            <div><label class="text-current opacity-75 font-medium block mb-1">Max Supply</label><input type="number" id="c1Max" value="100" class="w-full border border-blue-200 bg-white p-1.5 rounded focus:ring-1 focus:ring-blue-500 hover:border-blue-400 text-slate-900 font-bold"></div>
+                        </div>
+                    </div>
+
+                    <div id="cBox2" class="mb-4 p-3 bg-blue-50/40 rounded-lg border border-blue-100">
+                        <span id="cLabel2" class="text-xs font-bold text-blue-950 block mb-2">Constraint 2: Labor Hours</span>
+                        <div class="grid grid-cols-3 gap-2 text-xs">
+                            <div><label class="text-current opacity-75 font-medium block mb-1">Req. per X</label><input type="number" id="c2X" value="1" class="w-full border border-blue-200 bg-white p-1.5 rounded focus:ring-1 focus:ring-blue-500 hover:border-blue-400 text-slate-900 font-bold"></div>
+                            <div><label class="text-current opacity-75 font-medium block mb-1">Req. per Y</label><input type="number" id="c2Y" value="2" class="w-full border border-blue-200 bg-white p-1.5 rounded focus:ring-1 focus:ring-blue-500 hover:border-blue-400 text-slate-900 font-bold"></div>
+                            <div><label class="text-current opacity-75 font-medium block mb-1">Max Supply</label><input type="number" id="c2Max" value="80" class="w-full border border-blue-200 bg-white p-1.5 rounded focus:ring-1 focus:ring-blue-500 hover:border-blue-400 text-slate-900 font-bold"></div>
+                        </div>
+                    </div>
+
+                    <button onclick="calculateLP()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-4 rounded-xl shadow-md transition-all duration-200 transform hover:-translate-y-0.5 active:translate-y-0 cursor-pointer hover:shadow-lg tracking-wide uppercase text-xs">
+                        Solve & Generate Graph
+                    </button>
+                </div>
+            </div>
+
+            <div class="lg:col-span-2 space-y-6">
+                
+                <div id="panelMatrix" class="bg-white p-6 rounded-xl shadow-md border border-blue-100/50">
+                    <h2 id="title2" class="text-xl font-bold text-blue-900 border-b border-blue-100 pb-2 mb-4">2. Matrix Representation</h2>
+                    <div class="overflow-x-auto">
+                        <table id="matrixTable" class="w-full text-left border-collapse">
+                            <thead>
+                                <tr id="tableHead" class="bg-blue-50 text-blue-900 text-xs font-bold uppercase tracking-wider">
+                                    <th class="p-3 border border-blue-100">Resources</th>
+                                    <th class="p-3 border border-blue-100 text-center">Product X (X1)</th>
+                                    <th class="p-3 border border-blue-100 text-center">Product Y (X2)</th>
+                                    <th class="p-3 border border-blue-100 text-center">Inequality</th>
+                                    <th class="p-3 border border-blue-100 text-center">Capacity (b)</th>
+                                </tr>
+                            </thead>
+                            <tbody class="text-sm text-current">
+                                <tr class="hover:bg-blue-50/30 transition-colors">
+                                    <td class="p-3 border border-blue-100 font-semibold">Raw Materials</td>
+                                    <td id="m_c1X" class="p-3 border border-blue-100 text-center font-mono font-bold">2</td>
+                                    <td id="m_c1Y" class="p-3 border border-blue-100 text-center font-mono font-bold">1</td>
+                                    <td class="p-3 border border-blue-100 text-center font-mono font-bold">&le;</td>
+                                    <td id="m_c1Max" class="p-3 border border-blue-100 text-center font-mono font-black text-blue-600 dark:text-blue-400">100</td>
+                                </tr>
+                                <tr class="hover:bg-blue-50/30 transition-colors">
+                                    <td class="p-3 border border-blue-100 font-semibold">Labor Hours</td>
+                                    <td id="m_c2X" class="p-3 border border-blue-100 text-center font-mono font-bold">1</td>
+                                    <td id="m_c2Y" class="p-3 border border-blue-100 text-center font-mono font-bold">2</td>
+                                    <td class="p-3 border border-blue-100 text-center font-mono font-bold">&le;</td>
+                                    <td id="m_c2Max" class="p-3 border border-blue-100 text-center font-mono font-black text-blue-600 dark:text-blue-400">80</td>
+                                </tr>
+                                <tr id="matrixHighlightRow" class="bg-blue-50/70">
+                                    <td class="p-3 border border-blue-100 font-bold text-blue-600 dark:text-blue-400">Unit Profit (Z)</td>
+                                    <td id="m_pX" class="p-3 border border-blue-100 text-center font-mono font-black text-blue-600 dark:text-blue-400">40</td>
+                                    <td id="m_pY" class="p-3 border border-blue-100 text-center font-mono font-black text-blue-600 dark:text-blue-400">30</td>
+                                    <td class="p-3 border border-blue-100 text-center font-mono">-</td>
+                                    <td class="p-3 border border-blue-100 text-center font-mono font-bold text-blue-600 dark:text-blue-400">Maximize</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div id="panelGraph" class="md:col-span-2 bg-white p-6 rounded-xl shadow-md border border-blue-100/50">
+                        <h2 id="title3" class="text-xl font-bold text-blue-900 border-b border-blue-100 pb-2 mb-4">3. Feasible Region Graph</h2>
+                        <div class="relative h-64 md:h-80 w-full">
+                            <canvas id="lpChart"></canvas>
+                        </div>
+                    </div>
+                    
+                    <div id="panelSolution" class="md:col-span-1 bg-white p-6 rounded-xl shadow-md flex flex-col justify-between border-t-4 border-blue-600 hover:shadow-lg transition-shadow">
+                        <div>
+                            <h2 id="title4" class="text-xl font-bold text-blue-900 border-b border-blue-100 pb-2 mb-4">4. Optimal Result</h2>
+                            <div class="space-y-4 mt-4">
+                                <div id="profitBox" class="bg-blue-600 p-4 rounded-xl text-center shadow-inner">
+                                    <span class="text-xs text-blue-100 block uppercase font-bold tracking-widest mb-1">Max Profit (Z)</span>
+                                    <span id="resProfit" class="text-3xl font-black text-white">₱0.00</span>
+                                </div>
+                                <div class="grid grid-cols-2 gap-3 text-center text-sm">
+                                    <div id="boxX" class="bg-blue-50/60 p-3 rounded-xl border border-blue-100">
+                                        <span class="text-xs text-slate-500 dark:text-blue-300 block font-semibold mb-1">Product X</span>
+                                        <span id="resX" class="font-black text-blue-700 dark:text-blue-300 text-xl">0</span>
+                                    </div>
+                                    <div id="boxY" class="bg-blue-50/60 p-3 rounded-xl border border-blue-100">
+                                        <span class="text-xs text-slate-500 dark:text-blue-300 block font-semibold mb-1">Product Y</span>
+                                        <span id="resY" class="font-black text-blue-700 dark:text-blue-300 text-xl">0</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="text-xs text-slate-400 text-center mt-6 pt-2 border-t border-slate-100 dark:border-blue-900/40">
+                            Operations Research Framework
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let lpChart = null;
+        let isDarkMode = false;
+
+        function toggleDarkMode() {
+            isDarkMode = !isDarkMode;
+            localStorage.setItem('theme', isDarkMode ? 'dark' : 'light');
+            applyTheme();
+        }
+
+        function applyTheme() {
+            const body = document.getElementById('bodyContext');
+            const pLeft = document.getElementById('panelLeft');
+            const pMatrix = document.getElementById('panelMatrix');
+            const pGraph = document.getElementById('panelGraph');
+            const pSol = document.getElementById('panelSolution');
+            
+            const t1 = document.getElementById('title1'), t2 = document.getElementById('title2'), t3 = document.getElementById('title3'), t4 = document.getElementById('title4');
+            const d1 = document.getElementById('desc1');
+            const cBox1 = document.getElementById('cBox1'), cBox2 = document.getElementById('cBox2');
+            const cL1 = document.getElementById('cLabel1'), cL2 = document.getElementById('cLabel2');
+            const tHead = document.getElementById('tableHead');
+            const mRow = document.getElementById('matrixHighlightRow');
+            const boxX = document.getElementById('boxX'), boxY = document.getElementById('boxY');
+            
+            const allInputs = document.querySelectorAll('input');
+            const allTableBorders = document.querySelectorAll('#matrixTable th, #matrixTable td');
+
+            if (isDarkMode) {
+                body.classList.replace('bg-blue-50/50', 'bg-slate-950');
+                body.classList.replace('text-slate-800', 'text-blue-100');
+                
+                [pLeft, pMatrix, pGraph, pSol].forEach(el => {
+                    el.classList.replace('bg-white', 'bg-slate-900');
+                    el.classList.replace('border-blue-100/50', 'border-blue-900/50');
+                });
+                pSol.classList.replace('border-t-blue-600', 'border-t-blue-500');
+
+                [t1, t2, t3, t4].forEach(el => {
+                    el.classList.replace('text-blue-900', 'text-blue-300');
+                    el.classList.replace('border-blue-100', 'border-blue-900/60');
+                });
+                d1.classList.replace('text-slate-600', 'text-slate-300');
+                
+                [cBox1, cBox2].forEach(el => {
+                    el.classList.replace('bg-blue-50/40', 'bg-blue-950/30');
+                    el.classList.replace('border-blue-100', 'border-blue-900/40');
+                });
+                [cL1, cL2].forEach(el => el.classList.replace('text-blue-950', 'text-blue-300'));
+                
+                tHead.classList.replace('bg-blue-50', 'bg-blue-950/80');
+                tHead.classList.replace('text-blue-900', 'text-blue-200');
+                tHead.classList.replace('border-blue-100', 'border-blue-900');
+                mRow.classList.replace('bg-blue-50/70', 'bg-blue-950/50');
+
+                [boxX, boxY].forEach(el => {
+                    el.classList.replace('bg-blue-50/60', 'bg-blue-950/40');
+                    el.classList.replace('border-blue-100', 'border-blue-900/50');
+                });
+
+                // GI-FIX DINHI NGA DAPIT ARON MABASA ANG MGA NUMERO SA INPUT FIELDS SA DARK MODE
+                allInputs.forEach(input => {
+                    input.classList.remove('text-slate-900');
+                    input.classList.add('text-white'); // Seryoso nga kaputi sa teksto
+                    input.classList.replace('border-blue-200', 'border-slate-700');
+                    input.classList.replace('bg-blue-50/30', 'bg-slate-800');
+                    input.classList.replace('bg-white', 'bg-slate-800');
+                });
+
+                allTableBorders.forEach(cell => { cell.style.borderColor = '#1e3a8a'; });
+                document.getElementById('themeIcon').innerText = '☀️';
+                document.getElementById('themeText').innerText = 'Light Mode';
+            } else {
+                body.classList.replace('bg-slate-950', 'bg-blue-50/50');
+                body.classList.replace('text-blue-100', 'text-slate-800');
+                
+                [pLeft, pMatrix, pGraph, pSol].forEach(el => {
+                    el.classList.replace('bg-slate-900', 'bg-white');
+                    el.classList.replace('border-blue-900/50', 'border-blue-100/50');
+                });
+                pSol.classList.replace('border-t-blue-500', 'border-t-blue-600');
+
+                [t1, t2, t3, t4].forEach(el => {
+                    el.classList.replace('text-blue-300', 'text-blue-900');
+                    el.classList.replace('border-blue-900/60', 'border-blue-100');
+                });
+                d1.classList.replace('text-slate-300', 'text-slate-600');
+                
+                [cBox1, cBox2].forEach(el => {
+                    el.classList.replace('bg-blue-950/30', 'bg-blue-50/40');
+                    el.classList.replace('border-blue-900/40', 'border-blue-100');
+                });
+                [cL1, cL2].forEach(el => el.classList.replace('text-blue-300', 'text-blue-950'));
+                
+                tHead.classList.replace('bg-blue-950/80', 'bg-blue-50');
+                tHead.classList.replace('text-blue-200', 'text-blue-900');
+                tHead.classList.replace('border-blue-900', 'border-blue-100');
+                mRow.classList.replace('bg-blue-950/50', 'bg-blue-50/70');
+
+                [boxX, boxY].forEach(el => {
+                    el.classList.replace('bg-blue-950/40', 'bg-blue-50/60');
+                    el.classList.replace('border-blue-900/50', 'border-blue-100');
+                });
+
+                // PAGBALIK SA LIGHT MODE
+                allInputs.forEach(input => {
+                    input.classList.remove('text-white');
+                    input.classList.add('text-slate-900'); // Itom nga teksto
+                    input.classList.replace('border-slate-700', 'border-blue-200');
+                    input.classList.replace('bg-slate-800', 'bg-white');
+                    // Kung mao to ang main product profit boxes
+                    if(input.id === "profitX" || input.id === "profitY") {
+                        input.classList.replace('bg-white', 'bg-blue-50/30');
+                    }
+                });
+
+                allTableBorders.forEach(cell => { cell.style.borderColor = '#dbeafe'; });
+                document.getElementById('themeIcon').innerText = '🌙';
+                document.getElementById('themeText').innerText = 'Dark Mode';
+            }
+            calculateLP();
+        }
+
+        function calculateLP() {
+            const pX = parseFloat(document.getElementById('profitX').value) || 0;
+            const pY = parseFloat(document.getElementById('profitY').value) || 0;
+            
+            const c1X = parseFloat(document.getElementById('c1X').value) || 0;
+            const c1Y = parseFloat(document.getElementById('c1Y').value) || 0;
+            const c1Max = parseFloat(document.getElementById('c1Max').value) || 0;
+            
+            const c2X = parseFloat(document.getElementById('c2X').value) || 0;
+            const c2Y = parseFloat(document.getElementById('c2Y').value) || 0;
+            const c2Max = parseFloat(document.getElementById('c2Max').value) || 0;
+
+            document.getElementById('m_pX').innerText = pX;
+            document.getElementById('m_pY').innerText = pY;
+            document.getElementById('m_c1X').innerText = c1X;
+            document.getElementById('m_c1Y').innerText = c1Y;
+            document.getElementById('m_c1Max').innerText = c1Max;
+            document.getElementById('m_c2X').innerText = c2X;
+            document.getElementById('m_c2Y').innerText = c2Y;
+            document.getElementById('m_c2Max').innerText = c2Max;
+            
+            let cornerPoints = [];
+            cornerPoints.push({x: 0, y: 0});
+            
+            if (c1Y !== 0) cornerPoints.push({x: 0, y: c1Max / c1Y});
+            if (c1X !== 0) cornerPoints.push({x: c1Max / c1X, y: 0});
+            if (c2Y !== 0) cornerPoints.push({x: 0, y: c2Max / c2Y});
+            if (c2X !== 0) cornerPoints.push({x: c2Max / c2X, y: 0});
+
+            let d = c1X * c2Y - c1Y * c2X;
+            if (d !== 0) {
+                let intersectX = (c1Max * c2Y - c1Y * c2Max) / d;
+                let intersectY = (c1X * c2Max - c1Max * c2X) / d;
+                if (intersectX >= 0 && intersectY >= 0) {
+                    cornerPoints.push({x: intersectX, y: intersectY});
+                }
+            }
+
+            let feasiblePoints = cornerPoints.filter(p => {
+                return (c1X * p.x + c1Y * p.y <= c1Max + 0.001) && 
+                       (c2X * p.x + c2Y * p.y <= c2Max + 0.001) &&
+                       p.x >= 0 && p.y >= 0;
+            });
+
+            let maxProfit = 0;
+            let bestX = 0;
+            let bestY = 0;
+
+            feasiblePoints.forEach(p => {
+                let profit = pX * p.x + pY * p.y;
+                if (profit > maxProfit) {
+                    maxProfit = profit;
+                    bestX = p.x;
+                    bestY = p.y;
+                }
+            });
+
+            document.getElementById('resProfit').innerText = `₱${maxProfit.toFixed(2)}`;
+            document.getElementById('resX').innerText = bestX.toFixed(1);
+            document.getElementById('resY').innerText = bestY.toFixed(1);
+
+            updateGraph(c1X, c1Y, c1Max, c2X, c2Y, c2Max, bestX, bestY);
+        }
+
+        function updateGraph(c1X, c1Y, c1Max, c2X, c2Y, c2Max, optX, optY) {
+            const ctx = document.getElementById('lpChart').getContext('2d');
+            
+            const intC1X = c1X !== 0 ? c1Max / c1X : 0;
+            const intC1Y = c1Y !== 0 ? c1Max / c1Y : 0;
+            const intC2X = c2X !== 0 ? c2Max / c2X : 0;
+            const intC2Y = c2Y !== 0 ? c2Max / c2Y : 0;
+            
+            const maxX = Math.max(intC1X, intC2X) * 1.2 || 10;
+            const maxY = Math.max(intC1Y, intC2Y) * 1.2 || 10;
+
+            const line1Data = [{x: 0, y: intC1Y}, {x: intC1X, y: 0}];
+            const line2Data = [{x: 0, y: intC2Y}, {x: intC2X, y: 0}];
+            const optimalPoint = [{x: optX, y: optY}];
+
+            if (lpChart) {
+                lpChart.destroy();
+            }
+
+            const gridColor = isDarkMode ? 'rgba(255, 255, 255, 0.08)' : 'rgba(30, 41, 59, 0.05)';
+            const textColor = isDarkMode ? '#93c5fd' : '#1e3a8a';
+
+            lpChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    datasets: [
+                        {
+                            label: 'Constraint 1 (Materials)',
+                            data: line1Data,
+                            borderColor: 'rgba(239, 68, 68, 1)',
+                            borderWidth: 3,
+                            fill: false,
+                            tension: 0
+                        },
+                        {
+                            label: 'Constraint 2 (Labor)',
+                            data: line2Data,
+                            borderColor: 'rgba(59, 130, 246, 1)',
+                            borderWidth: 3,
+                            fill: false,
+                            tension: 0
+                        },
+                        {
+                            label: 'Optimal Solution Point',
+                            data: optimalPoint,
+                            borderColor: 'rgba(16, 185, 129, 1)',
+                            backgroundColor: 'rgba(16, 185, 129, 1)',
+                            pointRadius: 8,
+                            pointHoverRadius: 11,
+                            showLine: false
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { labels: { color: isDarkMode ? '#e2e8f0' : '#334155' } }
+                    },
+                    scales: {
+                        x: {
+                            type: 'linear',
+                            position: 'bottom',
+                            title: { display: true, text: 'Product X (Units)', color: textColor, font: { weight: 'bold' } },
+                            grid: { color: gridColor },
+                            ticks: { color: isDarkMode ? '#94a3b8' : '#64748b' },
+                            min: 0,
+                            max: maxX
+                        },
+                        y: {
+                            title: { display: true, text: 'Product Y (Units)', color: textColor, font: { weight: 'bold' } },
+                            grid: { color: gridColor },
+                            ticks: { color: isDarkMode ? '#94a3b8' : '#64748b' },
+                            min: 0,
+                            max: maxY
+                        }
+                    }
+                }
+            });
+        }
+
+        window.onload = function() {
+            const savedTheme = localStorage.getItem('theme');
+            if (savedTheme === 'dark') {
+                isDarkMode = true;
+            }
+            applyTheme();
+        };
+    </script>
+</body>
+</html>
